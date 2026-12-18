@@ -2753,7 +2753,7 @@ function onMsg(m,local){if(!m||typeof m!=='object')return;
   case'dg':if(N.race&&m.rid===N.race.rid&&m.f!==N.uid){RACE.itD=(RACE.itD||[]).filter(p=>{if(p.nid===m.nid){scene.remove(p.m);return false}return true})}break;
   case'bump':if(N.race&&m.rid===N.race.rid){const r=byKey(m.to);if(r&&!r.remote&&r.bumpCD<=0){r.vx+=m.vx;r.vz+=m.vz;r.stagger=Math.max(r.stagger,m.st);r.wob=1;r.sq=Math.max(r.sq,.4);r.bumpCD=.3;if(r.drift){r.drift=0;r.driftT=0}if(r===playerR)rflash('Bumped!','#ff6b5b')}}break;
   case'left':if(N.race&&(m.rid==null||m.rid===N.race.rid))racerLeft(m.f);break}}
-function applyPl(list){const seen=new Set();for(const e of list){seen.add(e.uid);let p=N.P.get(e.uid);if(!p){p={...e};N.P.set(e.uid,p)}else{const roC=JSON.stringify(p.ro)!==JSON.stringify(e.ro);Object.assign(p,{pid:e.pid,name:e.name,ro:e.ro,j:e.j,host:e.host,mode:e.mode});if(roC&&p.av){dress(p.av,p.ro);p.av.g.scale.setScalar(1.5)}}}
+function applyPl(list){const seen=new Set();for(const e of list){seen.add(e.uid);let p=N.P.get(e.uid);if(!p){p={...e};N.P.set(e.uid,p)}else Object.assign(p,{pid:e.pid,name:e.name,ro:e.ro,j:e.j,host:e.host,mode:e.mode})}
   for(const[u,p]of N.P)if(!seen.has(u)){dropAv(p);N.P.delete(u)}if(N.P.has(N.uid))N.P.get(N.uid).host=N.host;render();pill()}
 function hostLost(){if(N.leaving||!N.on)return;N.hostConn=null;const old=[...N.P.values()].find(p=>p.host);if(old){N.P.delete(old.uid);dropAv(old);if(N.race)racerLeft(old.uid)}
   const nh=[...N.P.values()].sort((a,b)=>a.j-b.j)[0];if(!nh){leave();return}sys(old?`${old.name} (host) left. ${nh.uid===N.uid?'You are':nh.name+' is'} the new host.`:'Lost the host.');
@@ -2769,7 +2769,8 @@ let lastSt=null;
 function hubState(){const P=me.g.position,mv=lastSt?Math.hypot(P.x-lastSt[0],P.z-lastSt[1]):0;lastSt=[P.x,P.z];const em=me.emote?me.emote.id:'',ea=me.emote?r2(clock.elapsedTime-me.emote.t0):0;
   return[N.uid,r2(P.x),r2(P.y),r2(P.z),r2(me.h),mv>.05?(K.run?2:1):0,em,ea,mode()]}
 function dropAv(p){if(p.av){scene.remove(p.av.g);p.av=null}if(p.tag){p.tag.remove();p.tag=null}}
-function avFor(p){if(!p.av&&p.ro){p.av=blobby(p.ro,1.2);p.av.emote=null;p.av.ph=Math.random()*6}return p.av}
+function avFor(p){if(!p.av&&p.ro){p.av=blobby(p.ro,1.2);p.av.emote=null;p.av.ph=Math.random()*6;p.av.roJ=JSON.stringify(p.ro)}
+  else if(p.av&&p.ro){const j=JSON.stringify(p.ro);if(j!==p.av.roJ){p.av.roJ=j;const em=p.av.emote;dress(p.av,p.ro);p.av.emote=em}}return p.av}// re-dress whenever their outfit changes
 function tagFor(p){if(!p.tag){p.tag=document.createElement('div');p.tag.className='tg';p.tag.innerHTML='<em hidden></em><span></span>';TG.append(p.tag)}const s=p.tag.lastChild;if(s.textContent!==p.name)s.textContent=p.name;return p.tag}
 const tv=new THREE.Vector3();
 function place(tag,x,y,z,show,say){if(!show){if(tag.style.display!=='none')tag.style.display='none';return}tv.set(x,y,z).project(camera);const w=stage.clientWidth,h=stage.clientHeight,d=camera.position.distanceTo(tmp.set(x,y,z));
